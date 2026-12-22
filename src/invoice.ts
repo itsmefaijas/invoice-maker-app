@@ -53,6 +53,9 @@ export const DOC: Record<DocType, { en: string; ar: string; prefix: string }> = 
   quote: { en: 'Quotation', ar: 'عرض سعر', prefix: 'QUO' },
 };
 
+export const NOT_FAWTARA =
+  'This app makes PDF invoices. It is not a Fawtara e-invoicing service and does not send invoices to the Oman Tax Authority. When e-invoicing applies to your business, use an accredited provider.';
+
 export const RATES: { value: Rate; label: string }[] = [
   { value: '5', label: '5%' },
   { value: '0', label: '0%' },

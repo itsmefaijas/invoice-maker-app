@@ -1,8 +1,9 @@
 import { router, Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { needsBackup } from '@/backup';
 import { Button, Card, Empty, Loading, Row, T } from '@/components/ui';
 import { COUNTRY, DOC, Invoice, money, showDate, today, totals } from '@/invoice';
 import { useStore } from '@/store';
@@ -13,7 +14,7 @@ type Filter = 'all' | 'invoices' | 'quotes' | 'overdue';
 const isOverdue = (i: Invoice, t: string) => i.type !== 'quote' && !!i.due && i.due < t;
 
 export default function InvoicesScreen() {
-  const { invoices, profile, status, error, retry, c } = useStore();
+  const { invoices, profile, backup, snoozeBackup, status, error, retry, c } = useStore();
   const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -79,6 +80,18 @@ export default function InvoicesScreen() {
                   {thisMonth.length} invoice{thisMonth.length === 1 ? '' : 's'} · VAT {money(monthVat, profile.country)}
                 </T>
               </View>
+              {Platform.OS !== 'web' && needsBackup(backup, t) ? (
+                <Card style={{ borderColor: c.warning }}>
+                  <T variant="h3">Back up your invoices</T>
+                  <T variant="small" muted style={{ marginTop: space.xs, marginBottom: space.m }}>
+                    {backup.changes} change{backup.changes === 1 ? '' : 's'} not in a backup. Losing the phone or uninstalling the app deletes them.
+                  </T>
+                  <Row>
+                    <Button title="Back up" onPress={() => router.push('/settings')} style={{ flex: 1 }} />
+                    <Button title="Tomorrow" kind="secondary" onPress={() => snoozeBackup().catch(() => {})} style={{ flex: 1 }} />
+                  </Row>
+                </Card>
+              ) : null}
               <TextInput
                 value={q}
                 onChangeText={setQ}

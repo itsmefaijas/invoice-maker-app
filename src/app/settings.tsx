@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BackupSection, PinSection } from '@/components/safety';
 import { Button, Card, Field, Segmented, T } from '@/components/ui';
-import { COUNTRY, Country, Profile } from '@/invoice';
+import { COUNTRY, Country, NOT_FAWTARA, Profile } from '@/invoice';
 import { Mode, useStore } from '@/store';
 import { space } from '@/theme';
 
@@ -12,6 +13,12 @@ export default function Settings() {
   const { profile, setProfile, mode, setMode, c } = useStore();
   const insets = useSafeAreaInsets();
   const [p, setP] = useState<Profile>(profile);
+  const [seen, setSeen] = useState(profile);
+  if (seen !== profile) {
+    // A restored backup can bring new business details.
+    setSeen(profile);
+    setP(profile);
+  }
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const dirty = JSON.stringify(p) !== JSON.stringify(profile);
   const cfg = COUNTRY[p.country];
@@ -54,6 +61,9 @@ export default function Settings() {
           </T>
         ) : null}
 
+        <BackupSection />
+        <PinSection />
+
         <T variant="h3" style={{ marginTop: space.xl, marginBottom: space.s }}>
           Appearance
         </T>
@@ -69,9 +79,16 @@ export default function Settings() {
         />
 
         <Card style={{ marginTop: space.xl }}>
+          <T variant="h3">Not a Fawtara e-invoice</T>
+          <T variant="small" muted style={{ marginTop: space.xs }}>
+            {NOT_FAWTARA}
+          </T>
+        </Card>
+
+        <Card style={{ marginTop: space.m }}>
           <T variant="h3">About</T>
           <T variant="small" muted style={{ marginTop: space.xs }}>
-            Invoice Maker {Constants.expoConfig?.version ?? ''}. Invoices stay on this phone: no account, no internet needed. Uninstalling the app deletes them, so share PDFs of invoices you need to keep.
+            Invoice Maker {Constants.expoConfig?.version ?? ''}. Invoices stay on this phone: no account, no internet needed. Uninstalling the app deletes them, so make a backup now and then.
           </T>
           <T variant="small" style={{ color: c.primary, marginTop: space.s }}>
             Made by Faijas · AutoTechServe

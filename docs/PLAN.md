@@ -32,8 +32,12 @@ Everything is stored **on the phone** with AsyncStorage under one key (`ats.invo
 ## Design
 Theme B, Clean Minimal: white or slate background, blue `#2563EB` accent, Inter font, 16px card corners, 48px minimum touch targets.
 
-## Not in v1 (roadmap)
-- Backup and restore as a file
+## Added in 1.1
+- Encrypted backup and restore as a file, with a reminder
+- PIN lock
+- Not-a-Fawtara-e-invoice notice
+
+## Not yet (roadmap)
 - Logo on the PDF
 - Paid / unpaid status and payment reminders
 - Customer address book

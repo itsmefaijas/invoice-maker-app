@@ -6,7 +6,7 @@ import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Card, Empty, Row, T } from '@/components/ui';
-import { COUNTRY, DOC, invoiceHtml, invoiceText, money, showDate, totals } from '@/invoice';
+import { COUNTRY, DOC, invoiceHtml, invoiceText, money, NOT_FAWTARA, showDate, totals } from '@/invoice';
 import { useStore } from '@/store';
 import { radius, space } from '@/theme';
 
@@ -64,8 +64,12 @@ export default function ViewInvoice() {
         text: 'Delete',
         style: 'destructive',
         onPress: async () => {
-          await deleteInvoice(inv.id);
-          router.back();
+          try {
+            await deleteInvoice(inv.id);
+            router.back();
+          } catch {
+            setMsg('Could not delete it. Try again.');
+          }
         },
       },
     ]);
@@ -154,6 +158,11 @@ export default function ViewInvoice() {
         <Button title="Print" kind="secondary" onPress={print} loading={busy === 'print'} disabled={busy === 'pdf'} style={{ flex: 1 }} />
         <Button title="Share text" kind="secondary" onPress={shareText} style={{ flex: 1 }} />
       </Row>
+      {inv.country === 'OM' && inv.type !== 'quote' ? (
+        <T variant="small" muted>
+          {NOT_FAWTARA}
+        </T>
+      ) : null}
       <Card>
         <Row>
           <Button title="Edit" kind="secondary" onPress={() => router.push(`/invoice/${inv.id}`)} style={{ flex: 1 }} />

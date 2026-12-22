@@ -8,6 +8,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { LockGate } from '@/components/lock';
 import { StoreProvider, useStore } from '@/store';
 import { font } from '@/theme';
 
@@ -46,7 +47,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StoreProvider>
-        <Navigator />
+        <LockGate>
+          <Navigator />
+        </LockGate>
       </StoreProvider>
     </SafeAreaProvider>
   );
